@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PocketDeck — Desktop Configurator</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+          <span></span><span></span><span></span>
+        </div>
+        <div>
+          <div class="brand-title">PocketDeck</div>
+          <div class="brand-sub" id="device-name-label">Windows Companion</div>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <label class="inline-control">
+          <span>Profile</span>
+          <select id="profile-select"></select>
+        </label>
+        <button class="btn btn-ghost btn-sm" id="add-profile-btn" title="Add Profile">+ Profile</button>
+
+        <label class="inline-control">
+          <span>Grid</span>
+          <select id="grid-size-select">
+            <option value="4x2">4 × 2</option>
+            <option value="4x3">4 × 3</option>
+            <option value="5x3" selected>5 × 3</option>
+            <option value="6x3">6 × 3</option>
+            <option value="5x4">5 × 4</option>
+            <option value="6x4">6 × 4</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="topbar-status">
+        <button class="status-pill" id="obs-pill" title="Configure OBS Studio">
+          <span class="dot" id="obs-dot"></span>
+          <span id="obs-pill-text">OBS Offline</span>
+        </button>
+        <button class="status-pill" id="clients-pill" title="Connected Phones">
+          <span class="dot" id="clients-dot"></span>
+          <span id="clients-pill-text">0 Phones</span>
+        </button>
+        <button class="btn btn-primary" id="open-pair-btn">Pair Phone (QR)</button>
+      </div>
+    </header>
+
+    <!-- Main Split Workspace -->
+    <main class="workspace">
+      <!-- Left: Deck Canvas -->
+      <section class="deck-stage">
+        <div class="page-bar">
+          <div class="page-tabs" id="page-tabs"></div>
+          <div class="page-actions">
+            <label class="inline-control" title="Automatically switch phone to this page when OBS enters the selected scene">
+              <span>Auto-open on OBS Scene</span>
+              <select id="page-obs-scene-select">
+                <option value="">Off</option>
+              </select>
+            </label>
+            <button class="btn btn-ghost btn-sm" id="add-page-btn">+ Page / Folder</button>
+            <button class="btn btn-ghost btn-sm" id="rename-page-btn" title="Rename Page">Rename</button>
+            <button class="btn btn-ghost btn-sm danger-text" id="delete-page-btn" title="Delete Page">Delete</button>
+          </div>
+        </div>
+
+        <div class="deck-bezel-wrap">
+          <div class="deck-bezel">
+            <div class="deck-bezel-header">
+              <span class="bezel-label" id="active-page-title">HOME</span>
+              <span class="bezel-hint">Click a key to edit • Drag keys to rearrange • Double-click folders to enter</span>
+            </div>
+            <div class="deck-grid" id="deck-grid"></div>
+          </div>
+        </div>
+
+        <div class="stage-footer">
+          <label class="startup-toggle">
+            <input type="checkbox" id="startup-checkbox" />
+            <span>Start PocketDeck with Windows</span>
+          </label>
+          <div class="footer-actions">
+            <button class="btn btn-ghost btn-xs" id="export-deck-btn" title="Download deck layout as JSON">Export JSON</button>
+            <label class="btn btn-ghost btn-xs upload-label" title="Import a deck JSON layout">
+              Import JSON
+              <input type="file" id="import-deck-input" accept=".json,application/json" hidden />
+            </label>
+            <span class="save-indicator" id="save-indicator">All changes synced</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Key Inspector -->
+      <aside class="inspector" id="inspector">
+        <div class="inspector-empty" id="inspector-empty">
+          <div class="empty-icon">⌘</div>
+          <h3>Select a Key</h3>
+          <p>Click any slot on the deck to customize its icon, colors, and PC action. Changes push live to your Android phone over Wi-Fi.</p>
+        </div>
+
+        <div class="inspector-body hidden" id="inspector-body">
+          <div class="inspector-header">
+            <div>
+              <div class="inspector-title">Key Slot <span id="slot-index-label">#1</span></div>
+              <div class="inspector-sub" id="slot-id-label"></div>
+            </div>
+            <div class="inspector-header-btns">
+              <button class="btn btn-secondary btn-sm" id="test-action-btn" title="Run this action on your PC right now">▶ Test</button>
+              <button class="btn btn-ghost btn-sm danger-text" id="clear-slot-btn" title="Clear this key">Clear</button>
+            </div>
+          </div>
+
+          <div class="inspector-scroll">
+            <!-- Appearance -->
+            <div class="panel-section">
+              <div class="section-title">Appearance</div>
+
+              <div class="field-row">
+                <label class="field">
+                  <span>Label</span>
+                  <input type="text" id="btn-label" placeholder="e.g. Mute Mic" maxlength="28" />
+                </label>
+                <label class="field">
+                  <span>Sublabel</span>
+                  <input type="text" id="btn-sublabel" placeholder="Optional" maxlength="20" />
+                </label>
+              </div>
+
+              <div class="field-row">
+                <label class="field">
+                  <span>Key Color</span>
+                  <div class="color-row">
+                    <input type="color" id="btn-bg-color" value="#1C2028" />
+                    <div class="swatches" id="bg-swatches"></div>
+                  </div>
+                </label>
+                <label class="field">
+                  <span>Accent / Glow</span>
+                  <div class="color-row">
+                    <input type="color" id="btn-accent-color" value="#3B82F6" />
+                    <div class="swatches" id="accent-swatches"></div>
+                  </div>
+                </label>
+              </div>
+
+              <div class="field">
+                <div class="field-header-row">
+                  <span>Icon</span>
+                  <div class="icon-upload-controls">
+                    <label class="btn btn-ghost btn-xs upload-label">
+                      Upload Image
+                      <input type="file" id="icon-file-input" accept=".png,.jpg,.jpeg,.webp,.svg,.gif" hidden />
+                    </label>
+                    <button class="btn btn-ghost btn-xs hidden" id="remove-custom-icon-btn">Use Built-in</button>
+                  </div>
+                </div>
+                <div class="icon-picker" id="icon-picker"></div>
+              </div>
+            </div>
+
+            <!-- Action Configuration -->
+            <div class="panel-section">
+              <div class="section-title">Action</div>
+
+              <label class="field">
+                <span>Action Type</span>
+                <select id="action-type">
+                  <option value="none">None</option>
+                  <option value="hotkey">Hotkey (Keyboard Shortcut)</option>
+                  <option value="macro">Macro (Multi-Step Sequence)</option>
+                  <option value="launch">Launch App / Folder / URL</option>
+                  <option value="media">Media Transport Key</option>
+                  <option value="audio">Volume Mixer (Master &amp; Per-App WASAPI)</option>
+                  <option value="obs">OBS Studio Control</option>
+                  <option value="script">Script / Shell Command</option>
+                  <option value="webhook">HTTP Webhook</option>
+                  <option value="folder">Open Folder / Page</option>
+                  <option value="back">Back (Exit Folder)</option>
+                </select>
+              </label>
+
+              <div id="action-params-container" class="action-params"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Pair Phone Modal -->
+  <div class="modal-backdrop hidden" id="pair-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Pair Android Phone</h2>
+        <button class="icon-close" data-close-modal="pair-modal">&times;</button>
+      </div>
+      <div class="modal-body pair-layout">
+        <div class="qr-card">
+          <img id="pair-qr-img" alt="PocketDeck Pairing QR Code" />
+          <div class="qr-caption">Scan in the PocketDeck Android app</div>
+        </div>
+        <div class="pair-details">
+          <label class="field">
+            <span>Network Adapter (LAN IP)</span>
+            <select id="pair-host-select"></select>
+          </label>
+          <div class="pair-kv">
+            <div><span>Host</span><code id="pair-host-val">—</code></div>
+            <div><span>Port</span><code id="pair-port-val">5178</code></div>
+            <div><span>Token</span><code id="pair-token-val" class="token-code">—</code></div>
+          </div>
+          <div class="pair-actions-row">
+            <button class="btn btn-secondary btn-sm" id="copy-token-btn">Copy Token</button>
+            <button class="btn btn-ghost btn-sm danger-text" id="rotate-token-btn">Rotate Token</button>
+          </div>
+
+          <div class="connected-section">
+            <div class="section-title">Connected Devices</div>
+            <ul class="connected-list" id="connected-list"></ul>
+          </div>
+
+          <div class="firewall-tip">
+            <strong>Phone can't reach PC over Wi-Fi?</strong> Allow port <code id="fw-port">5178</code> in Windows Firewall (run once in Admin PowerShell):
+            <code class="fw-cmd" id="fw-cmd">New-NetFirewallRule -DisplayName "PocketDeck" -Direction Inbound -Protocol TCP -LocalPort 5178 -Action Allow -Profile Private</code>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OBS Settings Modal -->
+  <div class="modal-backdrop hidden" id="obs-modal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>OBS Studio Connection</h2>
+        <button class="icon-close" data-close-modal="obs-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">Enable WebSocket Server in OBS Studio via <strong>Tools → WebSocket Server Settings</strong> (OBS v28+).</p>
+        <label class="checkbox-field">
+          <input type="checkbox" id="obs-enabled" checked />
+          <span>Enable OBS WebSocket v5 integration</span>
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Host</span>
+            <input type="text" id="obs-host" value="127.0.0.1" />
+          </label>
+          <label class="field">
+            <span>Port</span>
+            <input type="number" id="obs-port" value="4455" />
+          </label>
+        </div>
+        <label class="field">
+          <span>Server Password</span>
+          <input type="password" id="obs-password" placeholder="Leave blank if unchanged or disabled" />
+        </label>
+        <div class="obs-status-box" id="obs-modal-status">Status: Checking...</div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" id="obs-reconnect-btn">Reconnect</button>
+          <button class="btn btn-primary" id="obs-save-btn">Save &amp; Connect</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
